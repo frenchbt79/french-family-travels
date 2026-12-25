@@ -846,7 +846,7 @@ let qt; $('#q').addEventListener('input',e=>{ clearTimeout(qt); qt=setTimeout(()
 
 document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{ $('#q').value=''; go(b.dataset.nav) });
 { const bar=document.querySelector('header.bar'); const setH=()=>document.documentElement.style.setProperty('--barh',bar.offsetHeight+'px'); new ResizeObserver(setH).observe(bar); setH() }
-function markNav(h){ const sec=/^(globe)/.test(h)?'globe':/^(people|person)/.test(h)?'people':/^(tree|family|fan|circles|related)/.test(h)?'tree':/^books?(-|$)/.test(h)?'books':/^timeline/.test(h)?'timeline':/^movie/.test(h)?'movies':'trips'; document.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===sec)) }
+function markNav(h){ const sec=/^(globe)/.test(h)?'globe':/^(people|person)/.test(h)?'people':/^(tree|family|fan|circles|related|everyone)/.test(h)?'tree':/^books?(-|$)/.test(h)?'books':/^timeline/.test(h)?'timeline':/^movie/.test(h)?'movies':'trips'; document.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===sec)) }
 window.addEventListener('hashchange',()=>markNav(location.hash.slice(1)));
 
 /* ---------- Keyboard shortcuts, Back and Escape ---------- */
@@ -890,6 +890,7 @@ function route(){ document.querySelectorAll('.lb,.kbd,.glb').forEach(e=>e.remove
   if(h==='globe') return globe(); const gm=h.match(/^globe-([a-z0-9]+)$/); if(gm) return globe(gm[1]);
   if(h==='timeline'||h==='timeline-lines'||h==='timeline-machine') return typeof familyTimeline==='function'?familyTimeline(app,h.endsWith('lines')?'lines':'machine'):home();
   if(h==='movies') return typeof homeMovies==='function'?homeMovies(app):home(); const mvm=h.match(/^movie-([\w-]+)$/); if(mvm) return typeof homeMovie==='function'?homeMovie(app,mvm[1]):home();
+  { const em=h.match(/^everyone(?:-([A-Za-z0-9]+))?$/); if(em){ view={tab:'family'}; return typeof familyEveryone==='function'?familyEveryone(app,em[1]||null):home() } }
   { const fm=h.match(/^(family|fan|circles|related)(?:-([A-Za-z0-9]+))?$/); if(fm){ view={tab:'family'}; return typeof familyViews==='function'?familyViews(app,{family:'focus',fan:'fan',circles:'circ',related:'path'}[fm[1]],fm[2]||null):home() } }
   if(h==='tree'||/^tree-[A-Za-z0-9]+$/.test(h)){ view={tab:'tree'}; if(typeof familyTree!=='function') return home(); const fid=h.startsWith('tree-')?h.slice(5):null; return Promise.resolve(familyTree(app,fid)).then(()=>{ typeof fvTabs==='function'&&fvTabs(app,fid) }) }
   if(h==='books') return typeof dadBooks==='function'?dadBooks(app):home(); const bm=h.match(/^book-([a-z0-9]+)(?:-(\d+))?$/); if(bm) return typeof dadBook==='function'?dadBook(app,bm[1],bm[2]):home();
@@ -901,7 +902,7 @@ function route(){ document.querySelectorAll('.lb,.kbd,.glb').forEach(e=>e.remove
   catch(e){ app.innerHTML=`<div class="wrap load">The albums didn't load (${esc(e.message)}). Reload the page to try again.</div>` } })();
 </script>
 <script src="dadbooks.js" defer></script>
-<script src="ftviews.js" defer></script>
+<script src="ftviews.js" defer></script><script src="everyone.js" defer></script>
 <script src="tree.js" defer></script>
 <script src="movies.js" defer></script>
 <script src="timeline.js" defer></script>
