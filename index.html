@@ -629,7 +629,7 @@ async function globe(focus){
         ctx.fillStyle='rgba(238,230,216,.55)'; ctx.beginPath(); ctx.arc(x,y,c[3]===0?2.2:1.6,0,7); ctx.fill();
         ctx.fillStyle='rgba(238,230,216,'+(c[3]===0?.78:c[3]===1?.66:.55)+')'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(c[0],x+6,y); if(++k>320) break } };
     cityPass(0,1);
-    if(zoom>=2.6&&!lite&&stNames.length){ const maxR=zoom>=6?9:zoom>=3.6?6:zoom>=2.8?4:3; const cap=zoom>=6?70:40; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='italic 500 '+(zoom>4?10.5:9.5)+'px DM Sans, sans-serif'; ctx.fillStyle='rgba(226,194,125,'+(zoom>4?.5:.4)+')';
+    if(false&&zoom>=2.6&&!lite&&stNames.length){ const maxR=zoom>=6?9:zoom>=3.6?6:zoom>=2.8?4:3; const cap=zoom>=6?70:40; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='italic 500 '+(zoom>4?10.5:9.5)+'px DM Sans, sans-serif'; ctx.fillStyle='rgba(226,194,125,'+(zoom>4?.5:.4)+')';
       let k=0; for(const s of stNames){ if(s[3]>maxR) break; if(!visible(s[2],s[1])) continue; const [x,y]=proj([s[2],s[1]]); if(x<0||y<0||x>W||y>H) continue; const t=s[0].toUpperCase(); const w=ctx.measureText(t).width+t.length; const b=[x-w/2-2,y-7,x+w/2+2,y+7]; if(collide(b)) continue; placed.push(b);
         if('letterSpacing' in ctx) ctx.letterSpacing='1px'; ctx.fillText(t,x,y); if('letterSpacing' in ctx) ctx.letterSpacing='0px'; if(++k>cap) break } }
     cityPass(2,3);
@@ -701,7 +701,7 @@ async function globe(focus){
     const p=$('#gp'); if(!sel){ p.innerHTML=`<div><div class="eyebrow" style="color:#E2C27D">Every journey</div><h2>Pick a trip to trace the route</h2></div>
       <div class="gtrips">${trips.map((t,i)=>`<button class="gtrip" data-g="${i}"><span class="dot" style="background:${VCOL[t.v]}"></span><span class="yr">${esc(t.T.year||'')}</span><span class="nm">${esc(t.T.cover.title)}</span><span class="ct">${t.virtual?((t.movies||[]).length?'film':'book'):t.stops.length+' stops'}</span></button>`).join('')}</div>
       <p class="ghelp">Drag to turn the globe · scroll or pinch to zoom (it zooms toward the cursor) · double-click to zoom in · click any pin for its date and photos · arrow keys and + / − work too.</p>
-      <p class="ghelp">Only the places from our trips are labelled. Country and state names appear as you zoom in; the Aa button adds every city too (GeoNames, CC BY 4.0). Zoom further for lakes, rivers, highways and built-up areas (Natural Earth). Pick a trip and zoom in to see its photos pinned along the route; tap a print to open them.</p>
+      <p class="ghelp">Only the places from our trips are labelled. Country names appear as you zoom in; the Aa button adds every city too (GeoNames, CC BY 4.0). Zoom further for lakes, rivers, highways and built-up areas (Natural Earth). Pick a trip and zoom in to see its photos pinned along the route; tap a print to open them.</p>
       <p class="ghelp">Home pin: ${esc(PLACES.home.name)}. Dates come from each book's itinerary; the 2022 Mediterranean pins also show the time, read from the camera and its GPS.</p>`;
       p.querySelectorAll('[data-g]').forEach(b=>{ b.onclick=()=>pick(trips[+b.dataset.g]); b.onmouseenter=()=>{ hover={t:trips[+b.dataset.g]}; req() }; b.onmouseleave=()=>{ hover=null; req() } }); return }
     const t=sel; p.innerHTML=`<button class="gback" id="gb">← All journeys</button><div><div class="eyebrow" style="color:${VCOL[t.v]}">${esc((VOLUMES[t.v]||OTHERVOL).name)} · ${esc(t.T.cover.dates||'')}</div><h2>${esc(t.T.cover.title)}</h2></div>
@@ -729,12 +729,12 @@ async function globe(focus){
       const now=performance.now(), r=proj.rotate(); const nr=[drag.r[0]+dx*k,Math.max(-85,Math.min(85,drag.r[1]-dy*k))]; vel=[(nr[0]-r[0])/Math.max(1,now-lastMove)*16,(nr[1]-r[1])/Math.max(1,now-lastMove)*16]; lastMove=now; proj.rotate(nr); tip.hidden=true; touch(); return }
     const th=thumbAt(mx,my); if(th){ tip.hidden=false; tip.style.left=(th.x+th.w/2)+'px'; tip.style.top=th.y+'px'; tip.innerHTML=`<b>${esc(th.s.name)}</b>${sel.virtual?(sel.pids||[]).length:stopPhotos(sel.T,th.s.name,0).length} photos · tap to view`; cv.style.cursor='pointer'; if(hover){ hover=null; req() } return }
     const best=pickAt(mx,my); if(best!==(hover&&hover.name?hover:null)){ hover=best; req() }
-    if(!best){ const lt=labelAt(mx,my)||lineAt(mx,my); if(lt){ tip.hidden=false; tip.style.left=mx+'px'; tip.style.top=my+'px'; tip.innerHTML=`<b>${esc(lt.T.cover.title)}</b>${esc(lt.virtual?'Open the family book':'Tap to open the album')}`; cv.style.cursor='pointer'; return } }
+    if(!best){ const lt=labelAt(mx,my); if(lt){ tip.hidden=false; tip.style.left=mx+'px'; tip.style.top=my+'px'; tip.innerHTML=`<b>${esc(lt.T.cover.title)}</b>${esc(lt.virtual?'Open the family book':'Tap to open the album')}`; cv.style.cursor='pointer'; return } }
     if(best){ const [x,y]=proj([best.lon,best.lat]); tip.hidden=false; tip.style.left=x+'px'; tip.style.top=y+'px'; tip.innerHTML=`<b>${esc(best.name)}</b>${esc(best.t.T.cover.title)} · ${esc(fmtDate(best.date,best.time))}`; cv.style.cursor='pointer' }
     else { tip.hidden=true; cv.style.cursor='' } });
   const up=e=>{ pts.delete(e.pointerId); if(pts.size<2) pinch0=null; if(!drag) return; const was=drag; drag=null;
     if(!was.moved){ const rc=cv.getBoundingClientRect(); const th=thumbAt(e.clientX-rc.left,e.clientY-rc.top); if(th&&sel){ const ids=sel.virtual?(sel.pids||[]):stopPhotos(sel.T,th.s.name,0); openLB(sel.T,ids.map(id=>({id,where:th.s.name})),0); return }
-      const mx=e.clientX-rc.left, my=e.clientY-rc.top; const lt=labelAt(mx,my); if(lt){ openAlbum(lt); return } const s=pickAt(mx,my); if(s){ openCard(s); flyTo(s.lon,s.lat,Math.max(zoom,4),700); return } const ln=lineAt(mx,my); if(ln){ openAlbum(ln); return } if(pinned) closeCard(); return }
+      const mx=e.clientX-rc.left, my=e.clientY-rc.top; const lt=labelAt(mx,my); if(lt){ openAlbum(lt); return } const s=pickAt(mx,my); if(s){ openCard(s); flyTo(s.lon,s.lat,Math.max(zoom,4),700); return } if(pinned) closeCard(); return }
     if(Math.hypot(vel[0],vel[1])>.05){ const v=[...vel]; const it=d3.timer(()=>{ v[0]*=.94; v[1]*=.94; const r=proj.rotate(); proj.rotate([r[0]+v[0],Math.max(-85,Math.min(85,r[1]+v[1]))]); touch(); if(Math.hypot(v[0],v[1])<.01||drag) it.stop() }) } };
   cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
   cv.addEventListener('pointerleave',()=>{ if(!drag){ tip.hidden=true; if(hover&&hover.name){ hover=null; req() } } });
